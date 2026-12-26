@@ -211,6 +211,11 @@ export const COLORS = {
   tree: '#5f8f4e',
   trunk: '#7a5636',
   rock: '#a79a86',
+  // Décor Métal : ville dans le ciel.
+  metalTower: '#c4cee0',
+  metalTowerGlow: '#8fd8ff',
+  metalPlatform: '#dfe7f4',
+  metalCloud: '#ffffff',
 } as const;
 
 export const BALL_LOOK: Readonly<
@@ -226,7 +231,18 @@ export const PORTAL_CLEAR_BEFORE = 15;
 export const PORTAL_CLEAR_AFTER = 30;
 
 export const WORLD_LOOK: Readonly<Record<Material, { sky: string; road: string }>> = {
-  metal: { sky: '#6fb4ff', road: '#dbe8ff' },
+  metal: { sky: '#6fb4ff', road: '#ffffff' },
   stone: { sky: '#e9d8bf', road: '#ffffff' },
   wood: { sky: '#a9d6b4', road: '#d9a066' },
+};
+
+/** Apparence de la piste et de ses abords selon la matière de la balle. */
+export const TRACK_LOOK: Readonly<
+  Record<Material, { rim: string; ground: string | null; glow: boolean }>
+> = {
+  // Métal : piste flottante, bords bleus lumineux, sans sol latéral.
+  metal: { rim: '#2ea8ff', ground: null, glow: true },
+  // Pierre et bois gardent leurs abords jusqu'à leurs étapes de décor.
+  stone: { rim: COLORS.rim, ground: COLORS.ground, glow: false },
+  wood: { rim: COLORS.rim, ground: COLORS.ground, glow: false },
 };

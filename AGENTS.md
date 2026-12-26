@@ -12,13 +12,13 @@ Ces règles priment sur `.kiro/specs/` et sur les anciens passages du GDD (chang
 La future carte « Prisme » est à repenser.
 
 ## Fait
-Cœur du jeu et portails (`src/game/worlds.ts`, `src/render/portalView.ts`). Les mondes ne sont que des changements de couleur (`WORLD_LOOK` dans `src/game/config.ts`).
+Cœur du jeu et portails (`src/game/worlds.ts`, `src/render/portalView.ts`). Les mondes changent de couleur (`WORLD_LOOK` dans `src/game/config.ts`).
+- Décor Métal : ville dans le ciel (tours, plateformes, nuages), dalles blanches et bords bleus lumineux (`src/render/sceneryView.ts`, `src/render/trackView.ts`). Le décor suit la matière de la balle.
 
 ## À faire, dans cet ordre, une étape par session
-1. Décor Métal : ville dans le ciel (tours, plateformes, nuages), dalles blanches, bords bleus lumineux. Remplace sapins et rochers (`sceneryView.ts`, `trackView.ts`).
-2. Interface : menu, HUD, pause et Game Over avec gros boutons bleus et panneaux (`src/ui/`, `src/index.css`). Pas de boutique ni de bouton « + ».
-3. Décor Pierre : ruines, arches, bannières rouges, dalles et herbe.
-4. Décor Bois : pont en planches, sapins, falaises, cascades.
+1. Interface : menu, HUD, pause et Game Over avec gros boutons bleus et panneaux (`src/ui/`, `src/index.css`). Pas de boutique ni de bouton « + ».
+2. Décor Pierre : ruines, arches, bannières rouges, dalles et herbe.
+3. Décor Bois : pont en planches, sapins, falaises, cascades.
 
 Le décor suit la matière de la balle (`game.ball.material`). Formes simples instanciées, 60 fps sur un Android milieu de gamme. Les obstacles restent lisibles.
 

@@ -12,10 +12,10 @@ import {
   SRGBColorSpace,
   Vector3,
 } from 'three';
-import { COLORS, LANE_X, RENDER, TRACK_WIDTH, WORLD_LOOK } from '../game/config';
+import { COLORS, LANE_X, RENDER, TRACK_WIDTH, TRACK_LOOK, WORLD_LOOK } from '../game/config';
 import { createTrackSample } from '../game/path';
 import type { GameState } from '../game/simulation';
-import type { Zone } from '../game/types';
+import type { Material, Zone } from '../game/types';
 import { color } from './view';
 import type { View } from './view';
 
@@ -41,16 +41,30 @@ const strip = (x0: number, y0: number, x1: number, y1: number, c: string): Strip
 });
 
 const rimOut = half + 0.28;
-const SIDES: Strip[] = [
-  strip(-RENDER.groundWidth, drop, -rimOut, drop, COLORS.ground),
-  strip(-rimOut, drop, -rimOut, 0.14, COLORS.rim),
-  strip(-rimOut, 0.14, -half, 0.14, COLORS.rim),
-  strip(-half, 0.14, -half, -0.3, COLORS.rim),
-  strip(half, -0.3, half, 0.14, COLORS.rim),
-  strip(half, 0.14, rimOut, 0.14, COLORS.rim),
-  strip(rimOut, 0.14, rimOut, drop, COLORS.rim),
-  strip(rimOut, drop, RENDER.groundWidth, drop, COLORS.ground),
-];
+/** Bords et sol de part et d'autre de la piste, selon la matière de la balle. */
+const buildSides = (ground: string | null, rim: string): Strip[] => {
+  const rims: Strip[] = [
+    strip(-rimOut, drop, -rimOut, 0.14, rim),
+    strip(-rimOut, 0.14, -half, 0.14, rim),
+    strip(-half, 0.14, -half, -0.3, rim),
+    strip(half, -0.3, half, 0.14, rim),
+    strip(half, 0.14, rimOut, 0.14, rim),
+    strip(rimOut, 0.14, rimOut, drop, rim),
+  ];
+  // Sans sol latéral, la piste Métal flotte au milieu du ciel.
+  if (!ground) return rims;
+  return [
+    strip(-RENDER.groundWidth, drop, -rimOut, drop, ground),
+    ...rims,
+    strip(rimOut, drop, RENDER.groundWidth, drop, ground),
+  ];
+};
+const SIDES: Record<Material, Strip[]> = {
+  metal: buildSides(TRACK_LOOK.metal.ground, TRACK_LOOK.metal.rim),
+  stone: buildSides(TRACK_LOOK.stone.ground, TRACK_LOOK.stone.rim),
+  wood: buildSides(TRACK_LOOK.wood.ground, TRACK_LOOK.wood.rim),
+};
+const SIDE_STRIP_COUNT = Math.max(...Object.values(SIDES).map((strips) => strips.length));
 // Une bande par voie, pour que l'eau et la lave puissent n'en couvrir que deux.
 const EDGES = [-half, (LANE_X[0] + LANE_X[1]) / 2, (LANE_X[1] + LANE_X[2]) / 2, half];
 const lanesStrips = (y: number, c: string) =>
@@ -77,19 +91,21 @@ function createRibbon(strips: number) {
   return { geometry, position, normal, uv, tint, index };
 }
 
-function createGridTexture(): CanvasTexture {
+/** Dalles répétées le long de la piste, avec des joints bleutés. */
+function createGridTexture(base: string, line: string): CanvasTexture {
   const size = 128;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
   const context = canvas.getContext('2d')!;
-  context.fillStyle = COLORS.road;
+  context.fillStyle = base;
   context.fillRect(0, 0, size, size);
-  context.fillStyle = COLORS.roadLine;
+  context.fillStyle = line;
   // Séparations des voies, à mi-chemin entre leurs centres.
   for (const x of [(LANE_X[0] + LANE_X[1]) / 2, (LANE_X[1] + LANE_X[2]) / 2]) {
     context.fillRect((x / TRACK_WIDTH + 0.5) * size - 2, 0, 4, size);
   }
+  // Joint transversal des dalles.
   context.fillRect(0, 0, size, 5);
   const texture = new CanvasTexture(canvas);
   texture.wrapS = texture.wrapT = RepeatWrapping;
@@ -99,16 +115,19 @@ function createGridTexture(): CanvasTexture {
 }
 
 export function createTrackView(): View {
-  const texture = createGridTexture();
+  const texture = createGridTexture(COLORS.road, COLORS.roadLine);
+  const metalTexture = createGridTexture('#ffffff', '#cfe0f5');
   const roadMaterial = new MeshLambertMaterial({ map: texture });
   const sideMaterial = new MeshLambertMaterial({ vertexColors: true });
+  // Bords lumineux (Métal) : non éclairé, donc toujours pleinement bleus.
+  const glowMaterial = new MeshBasicMaterial({ vertexColors: true });
   const liquidMaterial = new MeshBasicMaterial({ vertexColors: true });
   const object = new Group();
 
   const count = Math.ceil((RENDER.drawBehind + RENDER.drawAhead) / RENDER.chunkLength) + 2;
   const chunks = Array.from({ length: count }, () => {
     const road = createRibbon(ROAD.length);
-    const sides = createRibbon(SIDES.length);
+    const sides = createRibbon(SIDE_STRIP_COUNT);
     const liquid = createRibbon(LIQUID.length);
     const group = new Group();
     const meshes = [
@@ -125,6 +144,7 @@ export function createTrackView(): View {
   const frame = createTrackSample();
   const rows = new Float64Array(MAX_ROWS);
   const tint = color('#000');
+  let lastMaterial: Material | null = null;
   type Ribbon = ReturnType<typeof createRibbon>;
 
   /** Découpe le tronçon en rangées, avec une rangée exacte à chaque bord de zone. */
@@ -210,10 +230,13 @@ export function createTrackView(): View {
     const zoneAt = (s: number, lane: number) =>
       zones.find((z) => s >= z.s0 && s <= z.s1 && (z.lanes?.some((l) => l === lane) ?? true))?.kind;
     const { anchor } = chunk;
+    const look = TRACK_LOOK[game.ball.material];
+    // Les bords lumineux (Métal) ignorent l'éclairage : ils restent pleinement bleus.
+    chunk.meshes[1].material = look.glow ? glowMaterial : sideMaterial;
     writeRibbon(chunk.road, ROAD, n, start, anchor, path, (s, lane) =>
       zoneAt(s, lane) ? null : undefined,
     );
-    writeRibbon(chunk.sides, SIDES, n, start, anchor, path, () => undefined);
+    writeRibbon(chunk.sides, SIDES[game.ball.material], n, start, anchor, path, () => undefined);
     writeRibbon(chunk.liquid, LIQUID, n, start, anchor, path, (s, lane) => {
       const kind = zoneAt(s, lane);
       return kind ? COLORS[kind] : null;
@@ -226,7 +249,18 @@ export function createTrackView(): View {
   return {
     object,
     update(game, origin) {
-      roadMaterial.color.set(WORLD_LOOK[game.ball.material].road);
+      const material = game.ball.material;
+      if (material !== lastMaterial) {
+        lastMaterial = material;
+        roadMaterial.map = material === 'metal' ? metalTexture : texture;
+        roadMaterial.needsUpdate = true;
+        // Les couleurs latérales et le matériau des rebords changent avec la matière.
+        for (const chunk of chunks) {
+          chunk.index = NaN;
+          chunk.group.visible = false;
+        }
+      }
+      roadMaterial.color.set(WORLD_LOOK[material].road);
       const first = Math.floor((game.ball.s - RENDER.drawBehind) / RENDER.chunkLength);
       const last = Math.floor((game.ball.s + RENDER.drawAhead) / RENDER.chunkLength);
       for (let index = first; index <= last; index++) {
@@ -236,6 +270,7 @@ export function createTrackView(): View {
       for (const chunk of chunks) chunk.group.position.copy(chunk.anchor).sub(origin);
     },
     reset() {
+      lastMaterial = null;
       for (const chunk of chunks) {
         chunk.index = NaN;
         chunk.group.visible = false;
@@ -245,8 +280,11 @@ export function createTrackView(): View {
       for (const chunk of chunks) {
         for (const mesh of chunk.meshes) mesh.geometry.dispose();
       }
-      for (const material of [roadMaterial, sideMaterial, liquidMaterial]) material.dispose();
+      for (const material of [roadMaterial, sideMaterial, glowMaterial, liquidMaterial]) {
+        material.dispose();
+      }
       texture.dispose();
+      metalTexture.dispose();
     },
   };
 }
