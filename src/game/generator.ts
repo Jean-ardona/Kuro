@@ -3,7 +3,14 @@
  * graine : chaque pattern est vérifié par `validate` avant d'être posé.
  */
 
-import { GENERATOR, GRAVITY, JUMP_VELOCITY } from './config';
+import {
+  GENERATOR,
+  GRAVITY,
+  JUMP_VELOCITY,
+  PORTAL_CLEAR_AFTER,
+  PORTAL_CLEAR_BEFORE,
+  PORTAL_EVERY,
+} from './config';
 import type { Path } from './path';
 import { createRng, deriveSeed } from './rng';
 import type { Rng } from './rng';
@@ -14,7 +21,7 @@ import type { Hazard } from './validate';
 /** Élément d'un pattern, placé à `at` mètres de son début. */
 type Piece =
   | { at: number; kind: ObstacleKind; lanes: Lane[] }
-  | { at: number; kind: ZoneKind; length: number };
+  | { at: number; kind: ZoneKind; length: number; lanes?: Lane[] };
 
 interface PatternContext {
   rng: Rng;
@@ -62,11 +69,16 @@ const obstacle = (kind: ObstacleKind, at = 0, lanes: Lane[] = ALL_LANES): Piece 
   lanes: [...lanes],
 });
 
+/** Deux voies sur trois : il en reste toujours une pour passer. */
+const twoLanes = (free: Lane): Lane[] => ALL_LANES.filter((lane) => lane !== free);
+
 const single = (id: ObstacleKind, weight: number): PatternDef => ({
   id,
   weight,
   minDistance: 0,
-  build: () => [obstacle(id)],
+  build: ({ rng }) => [
+    obstacle(id, 0, id === 'barrier' ? ALL_LANES : twoLanes(rng.pick(ALL_LANES))),
+  ],
 });
 
 /** Une ou deux voies bouchées : il en reste toujours une libre. */
@@ -82,7 +94,13 @@ const pair = (id: string, a: ObstacleKind, b: ObstacleKind): PatternDef => ({
   minDistance: combo,
   build: ({ rng, speed }) => {
     const [first, second] = rng.next() < 0.5 ? [a, b] : [b, a];
-    return [obstacle(first), obstacle(second, speed * rng.range(0.5, 0.65))];
+    const free = rng.pick(ALL_LANES);
+    // La seconde voie libre est la même ou la voisine : un seul glissement suffit.
+    const next = rng.pick(ALL_LANES.filter((lane) => Math.abs(lane - free) <= 1));
+    return [
+      obstacle(first, 0, twoLanes(free)),
+      obstacle(second, speed * rng.range(0.5, 0.65), twoLanes(next)),
+    ];
   },
 });
 
@@ -92,9 +110,9 @@ const liquid = (kind: 'water' | 'lava'): PatternDef => ({
   weight: 2,
   minDistance: combo,
   needsFlat: true,
-  build: ({ speed }) => {
+  build: ({ rng, speed }) => {
     const airtime = (2 * JUMP_VELOCITY.wood) / GRAVITY;
-    return [{ kind, at: 0, length: speed * airtime + GENERATOR.zoneExtraLength }];
+    return [{ kind, at: 0, length: speed * airtime + GENERATOR.zoneExtraLength, lanes: twoLanes(rng.pick(ALL_LANES)) }];
   },
 });
 
@@ -143,13 +161,19 @@ export function createGenerator(seed: number, path: Path): Generator {
   function place(pieces: Piece[], start: number): PlacedHazard[] {
     return pieces.map((piece) => {
       const s0 = start + piece.at;
-      return 'lanes' in piece
+      return !('length' in piece)
         ? { kind: piece.kind, s0, s1: s0, lanes: piece.lanes }
-        : { kind: piece.kind, s0, s1: s0 + piece.length, lanes: ALL_LANES };
+        : { kind: piece.kind, s0, s1: s0 + piece.length, lanes: piece.lanes ?? [...ALL_LANES] };
     });
   }
 
+  const nearPortal = ({ s0, s1 }: PlacedHazard) => {
+    const portal = Math.round(s0 / PORTAL_EVERY) * PORTAL_EVERY;
+    return portal > 0 && s1 > portal - PORTAL_CLEAR_BEFORE && s0 < portal + PORTAL_CLEAR_AFTER;
+  };
+
   const isFair = (hazards: PlacedHazard[]) =>
+    !hazards.some(nearPortal) &&
     validate(hazards, path, previous ?? undefined).length === 0;
 
   function tryPattern(def: PatternDef, start: number): PlacedHazard[] | null {
@@ -189,7 +213,10 @@ export function createGenerator(seed: number, path: Path): Generator {
     path.ensure(cursor + GENERATOR.ahead);
     const speed = maxSpeedAt(cursor);
     const rest = speed * rng.range(...GENERATOR.restTime) * restFactor;
-    const start = previous ? cursor + rest : cursor;
+    let start = previous ? cursor + rest : cursor;
+    // Trop près d'un portail pour un pattern entier : on reprend après.
+    const portal = Math.ceil((start - PORTAL_CLEAR_AFTER) / PORTAL_EVERY) * PORTAL_EVERY;
+    if (portal > 0 && start > portal - 50) start = portal + PORTAL_CLEAR_AFTER;
 
     const available = PATTERNS.filter((def) => start >= def.minDistance);
     for (let attempt = 0; attempt < GENERATOR.maxAttempts; attempt++) {
@@ -217,7 +244,7 @@ export function createGenerator(seed: number, path: Path): Generator {
       const chunk = next();
       for (const { kind, s0, s1, lanes } of chunk.hazards) {
         if (kind === 'water' || kind === 'lava' || kind === 'gap') {
-          world.zones.push({ id: nextId++, kind, s0, s1 });
+          world.zones.push({ id: nextId++, kind, s0, s1, lanes });
         } else {
           world.obstacles.push({ id: nextId++, kind, s: s0, lanes, broken: false });
         }

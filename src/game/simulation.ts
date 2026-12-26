@@ -17,6 +17,7 @@ import {
   MAX_SPEED,
   OBSTACLE_HALF_LENGTH,
   PATH,
+  PORTAL_EVERY,
   SLOPE_FACTOR,
   SPEED_RECOVERY,
   SPEED_TOLERANCE,
@@ -26,11 +27,15 @@ import {
 } from './config';
 import { createPath } from './path';
 import type { Path } from './path';
-import { nextMaterial, resolveObstacle, resolveZone } from './rules';
+import { worldAt } from './worlds';
+import { resolveObstacle, resolveZone } from './rules';
 import type { Action, BallState, Coin, DeathReason, Lane, Obstacle, Zone } from './types';
 
 export interface GameState {
   path: Path;
+  seed: number;
+  /** Nombre de portails traversés. */
+  portals: number;
   ball: BallState;
   /** Durée de la partie (s). */
   time: number;
@@ -51,6 +56,8 @@ export interface GameState {
 export function createGame(seed: number, path: Path = createPath(seed)): GameState {
   return {
     path,
+    seed,
+    portals: 0,
     ball: {
       s: 0,
       x: LANE_X[START_LANE],
@@ -117,7 +124,7 @@ function applyAction(state: GameState, action: Action): void {
       ball.vy = ball.speed * path.slope(ball.s) + JUMP_VELOCITY[ball.material];
       return;
     case 'switch':
-      ball.material = nextMaterial(ball.material);
+      // Le tap ne fait plus rien : seuls les portails changent la matière.
       return;
     case 'card':
       // Spec `cartes-et-progression`.
@@ -129,6 +136,10 @@ function fixedStep(state: GameState, dt: number): void {
   const previousS = state.ball.s;
   updateSpeed(state, dt);
   move(state, dt);
+  if (state.ball.s >= (state.portals + 1) * PORTAL_EVERY) {
+    state.portals++;
+    state.ball.material = worldAt(state.seed, state.portals);
+  }
   updateZones(state);
   if (!state.ball.falling) {
     updateObstacles(state, previousS);
@@ -216,6 +227,7 @@ function updateZones(state: GameState): void {
   const zone = zoneAt(state, ball.s);
   // Le trou est géré par le mouvement : la balle quitte le sol puis tombe.
   if (!zone || zone.kind === 'gap') return;
+  if (zone.lanes && !zone.lanes.some((l) => Math.abs(LANE_X[l] - ball.x) < LANE_HIT_WIDTH)) return;
   const outcome = resolveZone(zone.kind, ball.material, ball.grounded);
   if (outcome.result === 'die') die(state, outcome.reason);
 }

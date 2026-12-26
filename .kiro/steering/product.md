@@ -20,8 +20,8 @@ Toute décision doit respecter ces piliers, dans cet ordre de priorité :
 ## Règles qui ne changent pas sans accord explicite
 
 - Un seul chemin, jamais d'embranchement.
-- 3 matières seulement, dans le cycle Pierre → Bois → Métal.
-- Contrôles : glisser gauche/droite = voie, glisser haut = saut, taper = matière, glisser bas = carte.
+- 3 matières seulement. Seuls les portails en changent (tous les 300 m, au hasard, départ en Métal), voir le GDD.
+- Contrôles : glisser gauche/droite = voie, glisser haut = saut, glisser bas = carte.
 - Le tableau des obstacles du GDD (qui passe quoi).
 
 ## Ordre de travail

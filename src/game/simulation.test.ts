@@ -1,3 +1,5 @@
+import { PORTAL_EVERY } from './config';
+import { worldAt } from './worlds';
 import { describe, expect, it } from 'vitest';
 import {
   FIXED_STEP,
@@ -131,14 +133,14 @@ describe('voies et matière', () => {
     expect(game.ball.lane).toBe(0);
   });
 
-  it('change de matière tout de suite, même en l’air', () => {
+  it('change de matière au portail, jamais au tap', () => {
     const game = newGame();
+    act(game, 'switch');
     expect(game.ball.material).toBe('stone');
-    act(game, 'jump', 'switch');
-    expect(game.ball.material).toBe('wood');
-    expect(game.ball.grounded).toBe(false);
-    act(game, 'switch', 'switch');
-    expect(game.ball.material).toBe('stone');
+    game.ball.s = PORTAL_EVERY - 0.01;
+    step(game, 0.1, []);
+    expect(game.portals).toBe(1);
+    expect(game.ball.material).toBe(worldAt(game.seed, 1));
   });
 });
 

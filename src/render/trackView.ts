@@ -12,7 +12,7 @@ import {
   SRGBColorSpace,
   Vector3,
 } from 'three';
-import { COLORS, LANE_X, RENDER, TRACK_WIDTH } from '../game/config';
+import { COLORS, LANE_X, RENDER, TRACK_WIDTH, WORLD_LOOK } from '../game/config';
 import { createTrackSample } from '../game/path';
 import type { GameState } from '../game/simulation';
 import type { Zone } from '../game/types';
@@ -51,8 +51,12 @@ const SIDES: Strip[] = [
   strip(rimOut, 0.14, rimOut, drop, COLORS.rim),
   strip(rimOut, drop, RENDER.groundWidth, drop, COLORS.ground),
 ];
-const ROAD = [strip(-half, 0, half, 0, COLORS.road)];
-const LIQUID = [strip(-half, -0.12, half, -0.12, COLORS.water)];
+// Une bande par voie, pour que l'eau et la lave puissent n'en couvrir que deux.
+const EDGES = [-half, (LANE_X[0] + LANE_X[1]) / 2, (LANE_X[1] + LANE_X[2]) / 2, half];
+const lanesStrips = (y: number, c: string) =>
+  [0, 1, 2].map((i) => strip(EDGES[i], y, EDGES[i + 1], y, c));
+const ROAD = lanesStrips(0, COLORS.road);
+const LIQUID = lanesStrips(-0.12, COLORS.water);
 
 /** Ruban à capacité fixe, réécrit sur place quand le tronçon est recyclé. */
 function createRibbon(strips: number) {
@@ -148,24 +152,24 @@ export function createTrackView(): View {
     start: number,
     anchor: Vector3,
     path: GameState['path'],
-    segment: (middle: number) => string | null | undefined,
+    segment: (middle: number, lane: number) => string | null | undefined,
   ): void {
     let v = 0;
     let i = 0;
-    for (const { x0, y0, x1, y1, color: base } of strips) {
+    for (const [lane, { x0, y0, x1, y1, color: base }] of strips.entries()) {
       const length = Math.hypot(x1 - x0, y1 - y0);
       // Normale de la bande dans le plan de coupe.
       const nx = (y0 - y1) / length;
       const ny = (x1 - x0) / length;
       for (let row = 0; row < n - 1; row++) {
-        const fill = segment((rows[row] + rows[row + 1]) / 2);
+        const fill = segment((rows[row] + rows[row + 1]) / 2, lane);
         if (fill === null) continue;
         tint.set(fill ?? base);
         for (const s of [rows[row], rows[row + 1]]) {
           path.sample(s, frame);
-          for (const [x, y, u] of [
-            [x0, y0, 0],
-            [x1, y1, 1],
+          for (const [x, y] of [
+            [x0, y0],
+            [x1, y1],
           ]) {
             ribbon.position.setXYZ(
               v,
@@ -179,7 +183,7 @@ export function createTrackView(): View {
               frame.right.y * nx + frame.up.y * ny,
               frame.right.z * nx + frame.up.z * ny,
             );
-            ribbon.uv.setXY(v, u, (s - start) / 2);
+            ribbon.uv.setXY(v, x / TRACK_WIDTH + 0.5, (s - start) / 2);
             ribbon.tint.setXYZ(v, tint.r, tint.g, tint.b);
             v++;
           }
@@ -203,14 +207,15 @@ export function createTrackView(): View {
     chunk.index = index;
     chunk.anchor.copy(path.sample(start, frame).pos);
 
-    const zoneAt = (s: number) => zones.find((z) => s >= z.s0 && s <= z.s1)?.kind;
+    const zoneAt = (s: number, lane: number) =>
+      zones.find((z) => s >= z.s0 && s <= z.s1 && (z.lanes?.some((l) => l === lane) ?? true))?.kind;
     const { anchor } = chunk;
-    writeRibbon(chunk.road, ROAD, n, start, anchor, path, (s) =>
-      zoneAt(s) ? null : undefined,
+    writeRibbon(chunk.road, ROAD, n, start, anchor, path, (s, lane) =>
+      zoneAt(s, lane) ? null : undefined,
     );
     writeRibbon(chunk.sides, SIDES, n, start, anchor, path, () => undefined);
-    writeRibbon(chunk.liquid, LIQUID, n, start, anchor, path, (s) => {
-      const kind = zoneAt(s);
+    writeRibbon(chunk.liquid, LIQUID, n, start, anchor, path, (s, lane) => {
+      const kind = zoneAt(s, lane);
       return kind ? COLORS[kind] : null;
     });
     // Un ruban vide (pas de zone ici) ne coûte pas d'appel de dessin.
@@ -221,6 +226,7 @@ export function createTrackView(): View {
   return {
     object,
     update(game, origin) {
+      roadMaterial.color.set(WORLD_LOOK[game.ball.material].road);
       const first = Math.floor((game.ball.s - RENDER.drawBehind) / RENDER.chunkLength);
       const last = Math.floor((game.ball.s + RENDER.drawAhead) / RENDER.chunkLength);
       for (let index = first; index <= last; index++) {

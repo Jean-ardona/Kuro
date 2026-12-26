@@ -58,7 +58,7 @@ export const TERRAIN = {
 
 // Balle
 export const BALL_RADIUS = 0.45;
-export const START_MATERIAL: Material = 'stone';
+export const START_MATERIAL: Material = 'metal';
 
 // Vitesse : v0(t) = min(MAX_SPEED, START_SPEED + ACCELERATION * t)
 export const START_SPEED = 14;
@@ -219,4 +219,14 @@ export const BALL_LOOK: Readonly<
   stone: { color: '#8d8a86', roughness: 0.95, metalness: 0 },
   wood: { color: '#b0743a', roughness: 0.75, metalness: 0 },
   metal: { color: '#d5dde8', roughness: 0.2, metalness: 1 },
+};
+// Portails : un tous les PORTAL_EVERY mètres. Aucun obstacle juste avant ni juste après.
+export const PORTAL_EVERY = 300;
+export const PORTAL_CLEAR_BEFORE = 15;
+export const PORTAL_CLEAR_AFTER = 30;
+
+export const WORLD_LOOK: Readonly<Record<Material, { sky: string; road: string }>> = {
+  metal: { sky: '#6fb4ff', road: '#dbe8ff' },
+  stone: { sky: '#e9d8bf', road: '#ffffff' },
+  wood: { sky: '#a9d6b4', road: '#d9a066' },
 };

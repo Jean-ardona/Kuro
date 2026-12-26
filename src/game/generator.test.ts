@@ -3,7 +3,7 @@ import { GENERATOR, GRAVITY, JUMP_VELOCITY, LANE_X } from './config';
 import { createGenerator, PATTERNS } from './generator';
 import type { Chunk, PlacedHazard } from './generator';
 import { createPath } from './path';
-import { MATERIALS, PASSES, nextMaterial } from './rules';
+import { PASSES } from './rules';
 import { createGame, step } from './simulation';
 import type { GameState } from './simulation';
 import type { Action, Lane, Material } from './types';
@@ -99,11 +99,10 @@ describe('createGenerator', () => {
 });
 
 describe('validate', () => {
-  it('refuse une suite sans solution', () => {
-    const wall = (kind: 'water' | 'lava', s: number) => ({ kind, s0: s, s1: s + 10 });
-    // Bois puis Métal demandent un tap, impossible sans distance.
-    expect(hasSolution([wall('water', 100), wall('lava', 110)])).toBe(false);
-    expect(hasSolution([wall('water', 100), wall('lava', 130)])).toBe(true);
+  it('refuse un danger de matière qui prend les trois voies', () => {
+    const wall = { kind: 'water' as const, s0: 100, s1: 110 };
+    expect(hasSolution([wall])).toBe(false);
+    expect(hasSolution([{ ...wall, lanes: [0, 1] }])).toBe(true);
   });
 
   it('refuse deux obstacles trop proches', () => {
@@ -120,7 +119,7 @@ function autopilot(game: GameState): Action[] {
   const { ball } = game;
   const ahead = [
     ...game.obstacles.map((o) => ({ kind: o.kind, s0: o.s, s1: o.s, lanes: o.lanes })),
-    ...game.zones.map((z) => ({ ...z, lanes: [0, 1, 2] as Lane[] })),
+    ...game.zones.map((z) => ({ ...z, lanes: z.lanes ?? ([0, 1, 2] as Lane[]) })),
   ]
     .filter((h) => h.s1 + 1 > ball.s)
     .sort((a, b) => a.s0 - b.s0);
@@ -128,26 +127,13 @@ function autopilot(game: GameState): Action[] {
   if (!next) return [];
   const actions: Action[] = [];
 
-  if (next.kind === 'pillar') {
+  if (next.kind === 'pillar' || !PASSES[next.kind].includes(ball.material)) {
     const free = ([0, 1, 2] as Lane[])
       .filter((lane) => !next.lanes.includes(lane))
-      .sort((a, b) => Math.abs(LANE_X[a] - ball.x) - Math.abs(LANE_X[b] - ball.x))[0];
+      .sort((x, y) => Math.abs(LANE_X[x] - ball.x) - Math.abs(LANE_X[y] - ball.x))[0];
     if (free !== ball.lane) actions.push(free < ball.lane ? 'left' : 'right');
-  } else if (!PASSES[next.kind].includes(ball.material)) {
-    let material: Material = ball.material;
-    while (!PASSES[next.kind].includes(material)) {
-      material = nextMaterial(material);
-      actions.push('switch');
-    }
-    expect(MATERIALS).toContain(material);
-  }
-
-  if (ball.grounded && needsJump(next.kind)) {
-    const material = actions.reduce<Material>(
-      (m, a) => (a === 'switch' ? nextMaterial(m) : m),
-      ball.material,
-    );
-    if (next.s0 - ball.s <= ball.speed * usualJumpLead(next.kind, material)) actions.push('jump');
+  } else if (ball.grounded && needsJump(next.kind)) {
+    if (next.s0 - ball.s <= ball.speed * usualJumpLead(next.kind, ball.material)) actions.push('jump');
   }
   return actions;
 }

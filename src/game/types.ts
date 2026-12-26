@@ -23,6 +23,8 @@ export interface Obstacle {
 export interface Zone {
   id: number;
   kind: ZoneKind;
+  /** Voies couvertes ; toutes si absent. */
+  lanes?: Lane[];
   s0: number;
   s1: number;
 }

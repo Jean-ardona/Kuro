@@ -15,13 +15,15 @@ import {
 } from './config';
 import type { Path } from './path';
 import { MATERIALS, PASSES } from './rules';
-import type { Material, ObstacleKind, ZoneKind } from './types';
+import type { Lane, Material, ObstacleKind, ZoneKind } from './types';
 
 /** Obstacle ou zone, vu le long de la piste. Un obstacle ponctuel a `s0 === s1`. */
 export interface Hazard {
   kind: ObstacleKind | ZoneKind;
   s0: number;
   s1: number;
+  /** Voies occupées ; toutes si absent. */
+  lanes?: Lane[];
 }
 
 export type Violation = 'solution' | 'reaction' | 'crest' | 'visibility' | 'terrain' | 'jump';
@@ -41,28 +43,11 @@ export const minSpeedAt = (s: number) =>
 export const needsJump = (kind: Hazard['kind']) =>
   kind === 'barrier' || kind === 'highBarrier' || kind === 'gap';
 
-/** Nombre de taps pour passer d'une matière à l'autre dans le cycle. */
-const taps = (from: Material, to: Material) =>
-  (MATERIALS.indexOf(to) - MATERIALS.indexOf(from) + MATERIALS.length) % MATERIALS.length;
-
-/** Existe-t-il une suite de matières qui passe tout, dans le temps disponible ? */
-export function hasSolution(hazards: readonly Hazard[]): boolean {
-  let reachable: readonly Material[] = MATERIALS;
-  for (let i = 0; i < hazards.length; i++) {
-    const { kind, s0 } = hazards[i];
-    // Un pilier s'évite en changeant de voie, quelle que soit la matière.
-    const allowed = kind === 'pillar' ? MATERIALS : PASSES[kind];
-    const time = i === 0 ? Infinity : (s0 - hazards[i - 1].s1) / maxSpeedAt(s0);
-    reachable = allowed.filter((to) =>
-      reachable.some((from) => {
-        const count = taps(from, to);
-        return count <= GENERATOR.maxTaps && count * GENERATOR.tapTime <= time;
-      }),
-    );
-    if (reachable.length === 0) return false;
-  }
-  return true;
-}
+/** Chaque danger se saute, ou laisse au moins une voie libre, quelle que soit la balle. */
+export const hasSolution = (hazards: readonly Hazard[]): boolean =>
+  hazards.every(
+    ({ kind, lanes }) => kind === 'barrier' || kind === 'gap' || (lanes?.length ?? 3) < 3,
+  );
 
 /** Y a-t-il une crête ou une bosse entre `from` et `to` ? */
 export function hasCrest(path: Path, from: number, to: number): boolean {

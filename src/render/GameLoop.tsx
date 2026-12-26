@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
-import { PerspectiveCamera, PMREMGenerator, Vector3 } from 'three';
+import { Color, PerspectiveCamera, PMREMGenerator, Vector3 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { RENDER } from '../game/config';
+import { RENDER, WORLD_LOOK } from '../game/config';
 import { createGenerator } from '../game/generator';
 import { createGame, step } from '../game/simulation';
 import { createControls } from '../input/controls';
@@ -11,6 +11,7 @@ import { useRunStore } from '../state/runStore';
 import { createBallView } from './ballView';
 import { createCameraRig } from './cameraRig';
 import { createCoinView } from './coinView';
+import { createPortalView } from './portalView';
 import { createObstacleView } from './obstacleView';
 import { createSceneryView } from './sceneryView';
 import { createTrackView } from './trackView';
@@ -36,6 +37,7 @@ export default function GameLoop({ debug }: Props) {
       createTrackView(),
       createSceneryView(),
       createObstacleView(),
+      createPortalView(),
       createCoinView(),
       ball,
     ];
@@ -70,7 +72,7 @@ export default function GameLoop({ debug }: Props) {
     [scene],
   );
 
-  useFrame(({ camera }, delta) => {
+  useFrame(({ camera, scene: world }, delta) => {
     const { views, rig, origin } = scene;
     const store = useRunStore.getState();
     let current = run.current;
@@ -84,6 +86,9 @@ export default function GameLoop({ debug }: Props) {
     const { game, generator } = current;
 
     generator.update(game.ball.s, game);
+    const { sky } = WORLD_LOOK[game.ball.material];
+    (world.background as Color).set(sky);
+    world.fog?.color.set(sky);
     if (store.status === 'playing') {
       step(game, delta, controls.current?.actions ?? []);
       publish(current, delta);

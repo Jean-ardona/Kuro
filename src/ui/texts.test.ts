@@ -7,13 +7,9 @@ describe('textes', () => {
     for (const text of all) expect(text.trim()).not.toBe('');
   });
 
-  it('indique la matière qui aurait passé', () => {
-    expect(DEATH_MESSAGES.glass).toBe(
-      'Le Bois ne casse pas le verre. Passe en Pierre ou en Métal.',
-    );
-    expect(DEATH_MESSAGES.electric).toContain('Passe en Pierre ou en Bois.');
-    expect(DEATH_MESSAGES.highBarrier).toContain('Saute en Bois ou en Métal');
-    expect(DEATH_MESSAGES.water).toContain('Bois');
-    expect(DEATH_MESSAGES.lava).toContain('Métal');
+  it('conseille la voie libre, sans parler de changer de matière', () => {
+    for (const text of [DEATH_MESSAGES.glass, DEATH_MESSAGES.electric, DEATH_MESSAGES.highBarrier]) {
+      expect(text).toContain('voie libre');
+    }
   });
 });

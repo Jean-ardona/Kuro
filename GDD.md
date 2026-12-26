@@ -1,6 +1,8 @@
 # Document de design (GDD)
 
-Titre : KURO
+Titre : Kinetic Drift
+
+> **Portails (remplace le tap).** La partie commence dans le monde Métal. Tous les 300 m, un portail mène au hasard vers un autre monde, jamais annoncé, et la balle en prend la matière. Vitre, électricité, haute barrière, eau et lave n'occupent que deux voies sur trois. Barrière basse et trou restent sautables sur toute la largeur. Aucun obstacle juste avant ou après un portail. Cette règle prévaut sur les passages ci-dessous qui parlent de changer de matière.
 
 ## Concept
 
