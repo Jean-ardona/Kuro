@@ -11,13 +11,13 @@
     - Ajouter un test d'exemple qui passe.
     - _Exigences : aucune (préparation)_
 
-- [ ] 2. Base de la logique
-  - [ ] 2.1 Générateur aléatoire seedé (`game/rng.ts`) et ses tests
+- [x] 2. Base de la logique
+  - [x] 2.1 Générateur aléatoire seedé (`game/rng.ts`) et ses tests
     - _Exigences : 2.6, 6.8_
-  - [ ] 2.2 Types partagés et réglages (`game/types.ts`, `game/config.ts`)
+  - [x] 2.2 Types partagés et réglages (`game/types.ts`, `game/config.ts`)
     - Vitesses, gravité, sauts, voies, seuils des gestes, paramètres caméra.
     - _Exigences : 3.2, 3.5_
-  - [ ] 2.3 Règles des matières (`game/rules.ts`) et tests exhaustifs
+  - [x] 2.3 Règles des matières (`game/rules.ts`) et tests exhaustifs
     - Tableau du GDD sous forme de données, `resolveObstacle`, `resolveZone`, messages de mort.
     - _Exigences : 5.1, 5.6_
 

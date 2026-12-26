@@ -1,0 +1,65 @@
+/** Constantes de réglage. Unités : mètres, secondes, pixels CSS pour les gestes. */
+
+import type { Lane, Material } from './types';
+
+// Simulation
+export const FIXED_STEP = 1 / 120;
+/** Un dt plus long (retour d'arrière-plan) est limité pour ne pas traverser les obstacles. */
+export const MAX_FRAME_DT = 0.1;
+
+// Piste et voies
+export const LANE_X: Readonly<Record<Lane, number>> = { 0: -1.4, 1: 0, 2: 1.4 };
+export const TRACK_WIDTH = 4.6;
+export const START_LANE: Lane = 1;
+/** Durée d'un changement de voie (exigence : moins de 0,15 s). */
+export const LANE_CHANGE_DURATION = 0.12;
+
+// Balle
+export const BALL_RADIUS = 0.45;
+export const START_MATERIAL: Material = 'stone';
+
+// Vitesse : v0(t) = min(MAX_SPEED, START_SPEED + ACCELERATION * t)
+export const START_SPEED = 14;
+export const MAX_SPEED = 32;
+export const ACCELERATION = 0.35;
+/** Part de la gravité qui agit sur la vitesse dans une pente. */
+export const SLOPE_FACTOR = 0.4;
+/** Écart maximal avec la vitesse de base (0,15 = ±15 %). */
+export const SPEED_TOLERANCE = 0.15;
+
+// Saut et gravité
+export const GRAVITY = 40;
+/** Vitesse verticale au départ du saut. Hauteurs : 0,86 m, 1,74 m, 1,25 m. */
+export const JUMP_VELOCITY: Readonly<Record<Material, number>> = {
+  stone: 8.3,
+  wood: 11.8,
+  metal: 10,
+};
+/** Profondeur sous la piste au-delà de laquelle la balle est tombée dans un trou. */
+export const FALL_DEPTH = 0.35;
+
+// Obstacles
+export const BARRIER_HEIGHT = 0.45;
+export const HIGH_BARRIER_HEIGHT = 1;
+
+// Gestes
+export const SWIPE_MIN_DISTANCE = 25;
+/** Un tap dure moins que ceci et bouge de moins de TAP_MAX_DISTANCE. */
+export const TAP_MAX_MS = 250;
+export const TAP_MAX_DISTANCE = 15;
+
+// Caméra : position = P(s - back) + U·up + R·(lateral·x), idem pour le point visé.
+export const CAMERA = {
+  back: 3.8,
+  up: 1.7,
+  lateral: 0.75,
+  lookAhead: 9,
+  lookUp: 0.7,
+  lookLateral: 0.5,
+  /** Vitesse du lissage exponentiel (1/s). */
+  damping: 10,
+  fovPortrait: 70,
+  fovLandscape: 60,
+  /** Degrés ajoutés entre START_SPEED et MAX_SPEED. */
+  fovSpeedBoost: 12,
+} as const;

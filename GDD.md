@@ -49,6 +49,8 @@ Chaque matière perd contre exactement un obstacle courant. Aucune matière ne d
 | Eau | ❌ coule | ✅ flotte | ❌ coule | Rare |
 | Lave | ❌ fond | ❌ brûle | ✅ résiste | Rare |
 
+La vitre et l'électricité sont trop hautes pour être sautées, même en Bois.
+
 ### Obstacles neutres
 
 - **Pilier** : bloque une ou deux voies, il faut changer de voie.
