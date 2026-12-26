@@ -1,0 +1,106 @@
+# Tâches : cœur du jeu
+
+- [x] 1. Préparer le projet
+  - [x] 1.1 Archiver le prototype
+    - Déplacer `src/` vers `prototype/src/` et le retirer de `tsconfig.json` et du build.
+    - Vérifier que `npm run build` passe avec un `src/` vide minimal (un `App` qui affiche « Chargement »).
+    - _Exigences : aucune (préparation)_
+  - [x] 1.2 Mettre en place la structure et les tests
+    - Créer les dossiers décrits dans `.kiro/steering/structure.md`.
+    - Installer Vitest, ajouter le script `npm test` (`vitest run`).
+    - Ajouter un test d'exemple qui passe.
+    - _Exigences : aucune (préparation)_
+
+- [ ] 2. Base de la logique
+  - [ ] 2.1 Générateur aléatoire seedé (`game/rng.ts`) et ses tests
+    - _Exigences : 2.6, 6.8_
+  - [ ] 2.2 Types partagés et réglages (`game/types.ts`, `game/config.ts`)
+    - Vitesses, gravité, sauts, voies, seuils des gestes, paramètres caméra.
+    - _Exigences : 3.2, 3.5_
+  - [ ] 2.3 Règles des matières (`game/rules.ts`) et tests exhaustifs
+    - Tableau du GDD sous forme de données, `resolveObstacle`, `resolveZone`, messages de mort.
+    - _Exigences : 5.1, 5.6_
+
+- [ ] 3. Piste à collines
+  - [ ] 3.1 Profil de hauteur et virages (`game/path.ts`)
+    - Points de contrôle, interpolation d'Hermite, courbure, intégration du cap.
+    - Échantillonnage tous les 0,5 m dans un tampon circulaire, lecture interpolée, repère `T/R/U`.
+    - Tests : continuité, pente ≤ 30 %, rayon ≥ 60 m, repère orthonormé.
+    - _Exigences : 2.1, 2.2, 2.3, 2.4, 2.5_
+  - [ ] 3.2 Générateur de sections de terrain
+    - Sections `flat`, `rise`, `descent`, `bump`, `crest`, avec réservation de plats.
+    - Tests : déterminisme par graine, contraintes respectées sur 1 000 graines.
+    - _Exigences : 2.2, 2.3, 2.6, 6.5_
+
+- [ ] 4. Simulation de la balle
+  - [ ] 4.1 Mouvement avant, vitesse de base et effet de pente
+    - Pas fixe de 1/120 s avec accumulateur.
+    - _Exigences : 3.1, 3.2, 3.3_
+  - [ ] 4.2 Changement de voie et de matière
+    - _Exigences : 1.1, 1.2, 1.4, 3.4, 4.1, 4.2, 4.5_
+  - [ ] 4.3 Saut, gravité, décollage sur les crêtes, atterrissage sur pente
+    - _Exigences : 1.3, 3.5, 3.6, 3.7_
+  - [ ] 4.4 Collisions avec obstacles et zones, trous, mort avec raison
+    - _Exigences : 3.8, 5.1, 5.2, 5.3, 5.6_
+  - [ ] 4.5 Pièces et score
+    - _Exigences : 7.2, 7.3_
+  - [ ] 4.6 Tests de la simulation
+    - Hauteurs de saut, décollage (crête rapide oui, bosse lente non), chute, vitre cassée, accélération en descente, pièces.
+    - _Exigences : 3.3, 3.5, 3.6, 3.8, 5.1, 5.3, 7.2_
+
+- [ ] 5. Génération des obstacles
+  - [ ] 5.1 Patterns, poids, distances d'apparition
+    - Obstacles seuls, piliers, trou, eau, lave, paires, piliers + barrière, lignes de pièces.
+    - _Exigences : 5.2, 5.4, 5.5, 6.1, 6.7, 7.1_
+  - [ ] 5.2 Validation d'équité et solveur
+    - Solvabilité (≤ 2 taps), temps de réaction, visibilité après crête, contraintes de terrain.
+    - _Exigences : 6.2, 6.3, 6.4, 6.5, 6.6_
+  - [ ] 5.3 Tests sur 1 000 graines
+    - Tous les patterns valides, eau + lave ≤ 15 %, déterminisme, paires absentes avant 300 m.
+    - _Exigences : 5.5, 6.2, 6.7, 6.8_
+
+- [ ] 6. Entrées
+  - [ ] 6.1 Classification des gestes (`input/gestures.ts`) et tests
+    - _Exigences : 1.1, 1.3, 1.4, 1.5_
+  - [ ] 6.2 Écoute des événements tactiles, souris et clavier, file d'actions
+    - Ignorer les gestes sur les boutons.
+    - _Exigences : 1.6, 1.7, 1.8_
+
+- [ ] 7. Rendu 3D
+  - [ ] 7.1 Scène, boucle de jeu unique, lumière, `dpr` plafonné, affichage `?debug`
+    - _Exigences : 10.3, 10.5, 10.6_
+  - [ ] 7.2 Piste en tronçons (ruban, quadrillage, rebords, terrain latéral, eau, lave, trous), avec pool
+    - _Exigences : 2.1, 2.2, 8.5, 10.2, 10.4_
+  - [ ] 7.3 Balle, apparence par matière, rotation, ombre en disque
+    - _Exigences : 3.9, 4.3_
+  - [ ] 7.4 Obstacles instanciés et éclats de vitre
+    - Formes et couleurs distinctes par type.
+    - _Exigences : 5.3, 5.7, 10.2_
+  - [ ] 7.5 Pièces instanciées
+    - _Exigences : 7.1, 7.2, 10.2_
+  - [ ] 7.6 Décor simple instancié de chaque côté (version provisoire, la version finale est dans la spec `ambiance-visuelle-et-sonore`)
+    - _Exigences : 10.2_
+  - [ ] 7.7 Caméra basse, lissage, FOV lié à la vitesse
+    - _Exigences : 8.1, 8.2, 8.3, 8.4_
+  - [ ] 7.8 Recentrage de l'origine tous les 1 000 m
+    - _Exigences : 10.7_
+
+- [ ] 8. Interface et boucle de partie
+  - [ ] 8.1 Stores `runStore` (mis à jour au plus toutes les 100 ms) et `saveStore` (meilleur score)
+    - _Exigences : 7.4, 10.3_
+  - [ ] 8.2 HUD, menu, écran de mort, rejouer en moins d'1 s
+    - Textes regroupés dans `ui/texts.ts`.
+    - _Exigences : 4.4, 9.1, 9.2, 9.3, 9.5_
+  - [ ] 8.3 Pause automatique en arrière-plan et bouton « Reprendre »
+    - _Exigences : 9.4_
+  - [ ] 8.4 Message si WebGL est indisponible
+    - _Exigences : aucune (gestion d'erreur)_
+
+- [ ] 9. Performance et playtest
+  - [ ] 9.1 Vérifier sur téléphone avec `npm run preview` et `?debug` : fps, draw calls
+    - Corriger ce qui dépasse le budget.
+    - _Exigences : 10.1, 10.2_
+  - [ ] 9.2 Point d'étape avec l'utilisateur
+    - Faire jouer, ajuster les réglages dans `config.ts` (vitesse, sauts, caméra, fréquence des obstacles).
+    - Mettre à jour le GDD si une règle change.
+    - _Exigences : toutes_
