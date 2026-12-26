@@ -60,10 +60,10 @@
     - Tous les patterns valides, eau + lave ≤ 15 %, déterminisme, paires absentes avant 300 m.
     - _Exigences : 5.5, 6.2, 6.7, 6.8_
 
-- [ ] 6. Entrées
-  - [ ] 6.1 Classification des gestes (`input/gestures.ts`) et tests
+- [x] 6. Entrées
+  - [x] 6.1 Classification des gestes (`input/gestures.ts`) et tests
     - _Exigences : 1.1, 1.3, 1.4, 1.5_
-  - [ ] 6.2 Écoute des événements tactiles, souris et clavier, file d'actions
+  - [x] 6.2 Écoute des événements tactiles, souris et clavier, file d'actions
     - Ignorer les gestes sur les boutons.
     - _Exigences : 1.6, 1.7, 1.8_
 
