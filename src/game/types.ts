@@ -43,6 +43,15 @@ export interface BallState {
   grounded: boolean;
   material: Material;
   alive: boolean;
+  /** Tombée dans un trou : plus aucune action, la mort suit. */
+  falling: boolean;
+}
+
+export interface Coin {
+  id: number;
+  s: number;
+  lane: Lane;
+  taken: boolean;
 }
 
 export type DeathReason = Exclude<ObstacleKind | ZoneKind, 'gap'> | 'fall';

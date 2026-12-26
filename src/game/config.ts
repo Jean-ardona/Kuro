@@ -1,6 +1,6 @@
 /** Constantes de réglage. Unités : mètres, secondes, pixels CSS pour les gestes. */
 
-import type { Lane, Material } from './types';
+import type { Lane, Material, ObstacleKind } from './types';
 
 // Simulation
 export const FIXED_STEP = 1 / 120;
@@ -79,10 +79,29 @@ export const JUMP_VELOCITY: Readonly<Record<Material, number>> = {
 };
 /** Profondeur sous la piste au-delà de laquelle la balle est tombée dans un trou. */
 export const FALL_DEPTH = 0.35;
+/** Profondeur à laquelle la partie se termine, après la chute. */
+export const FALL_DEATH_DEPTH = 4;
+/** Vitesse (1/s) à laquelle l'effet d'une pente s'efface. */
+export const SPEED_RECOVERY = 1;
 
 // Obstacles
 export const BARRIER_HEIGHT = 0.45;
 export const HIGH_BARRIER_HEIGHT = 1;
+/** Demi-longueur de la zone de contact le long de la piste, rayon de la balle compris. */
+export const OBSTACLE_HALF_LENGTH: Readonly<Record<ObstacleKind, number>> = {
+  pillar: 0.8,
+  barrier: 0.35,
+  highBarrier: 0.35,
+  glass: 0.4,
+  electric: 0.4,
+};
+/** Écart latéral maximal entre la balle et le centre d'une voie pour la toucher. */
+export const LANE_HIT_WIDTH = 0.8;
+
+// Pièces et score
+export const COIN_HALF_LENGTH = 0.8;
+export const COIN_PICKUP_HEIGHT = 1.4;
+export const GLASS_BONUS = 25;
 
 // Gestes
 export const SWIPE_MIN_DISTANCE = 25;

@@ -32,19 +32,19 @@
     - Tests : déterminisme par graine, contraintes respectées sur 1 000 graines.
     - _Exigences : 2.2, 2.3, 2.6, 6.5_
 
-- [ ] 4. Simulation de la balle
-  - [ ] 4.1 Mouvement avant, vitesse de base et effet de pente
+- [x] 4. Simulation de la balle
+  - [x] 4.1 Mouvement avant, vitesse de base et effet de pente
     - Pas fixe de 1/120 s avec accumulateur.
     - _Exigences : 3.1, 3.2, 3.3_
-  - [ ] 4.2 Changement de voie et de matière
+  - [x] 4.2 Changement de voie et de matière
     - _Exigences : 1.1, 1.2, 1.4, 3.4, 4.1, 4.2, 4.5_
-  - [ ] 4.3 Saut, gravité, décollage sur les crêtes, atterrissage sur pente
+  - [x] 4.3 Saut, gravité, décollage sur les crêtes, atterrissage sur pente
     - _Exigences : 1.3, 3.5, 3.6, 3.7_
-  - [ ] 4.4 Collisions avec obstacles et zones, trous, mort avec raison
+  - [x] 4.4 Collisions avec obstacles et zones, trous, mort avec raison
     - _Exigences : 3.8, 5.1, 5.2, 5.3, 5.6_
-  - [ ] 4.5 Pièces et score
+  - [x] 4.5 Pièces et score
     - _Exigences : 7.2, 7.3_
-  - [ ] 4.6 Tests de la simulation
+  - [x] 4.6 Tests de la simulation
     - Hauteurs de saut, décollage (crête rapide oui, bosse lente non), chute, vitre cassée, accélération en descente, pièces.
     - _Exigences : 3.3, 3.5, 3.6, 3.8, 5.1, 5.3, 7.2_
 
@@ -54,6 +54,7 @@
     - _Exigences : 5.2, 5.4, 5.5, 6.1, 6.7, 7.1_
   - [ ] 5.2 Validation d'équité et solveur
     - Solvabilité (≤ 2 taps), temps de réaction, visibilité après crête, contraintes de terrain.
+    - La courbure verticale change la hauteur des sauts (`v²·h''`) : ne placer barrières et hautes barrières que là où la piste est quasi droite verticalement sur toute la durée du saut.
     - _Exigences : 6.2, 6.3, 6.4, 6.5, 6.6_
   - [ ] 5.3 Tests sur 1 000 graines
     - Tous les patterns valides, eau + lave ≤ 15 %, déterminisme, paires absentes avant 300 m.

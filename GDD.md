@@ -51,6 +51,8 @@ Chaque matière perd contre exactement un obstacle courant. Aucune matière ne d
 
 La vitre et l'électricité sont trop hautes pour être sautées, même en Bois.
 
+La haute barrière se juge à la hauteur de la balle : sauter en Bois puis passer en Pierre en l'air permet de la franchir (à valider en jouant).
+
 ### Obstacles neutres
 
 - **Pilier** : bloque une ou deux voies, il faut changer de voie.
