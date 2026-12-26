@@ -124,3 +124,47 @@ export const CAMERA = {
   /** Degrés ajoutés entre START_SPEED et MAX_SPEED. */
   fovSpeedBoost: 12,
 } as const;
+
+// Génération des obstacles
+export const GENERATOR = {
+  /** Obstacles préparés au moins jusqu'à cette distance devant la balle. */
+  ahead: 150,
+  firstObstacleS: 60,
+  /** Avant cette distance : obstacles seuls uniquement. */
+  comboMinDistance: 300,
+  /** Temps minimal entre deux obstacles (s). */
+  reactionTime: 0.45,
+  /** Temps minimal entre deux obstacles à sauter : le temps de retomber. */
+  jumpRecoveryTime: 0.75,
+  /** Durée d'un tap de changement de matière (s). */
+  tapTime: 0.12,
+  maxTaps: 2,
+  /** Repos entre deux patterns (s de trajet), plus long après une combinaison. */
+  restTime: [0.8, 1.5],
+  comboRestFactor: 1.3,
+  /** Courbure verticale sous laquelle on considère une crête ou une bosse. */
+  crestCurvature: -0.04,
+  crestClearTime: 0.8,
+  /** Plus long avant un saut : la balle doit avoir atterri. */
+  crestClearTimeJump: 1.3,
+  /** Marge de temps minimale pour déclencher un saut réussi (s). */
+  minJumpWindow: 0.12,
+  jumpSampleTime: 0.02,
+  gapJumpLead: 0.03,
+  jumpLeadTolerance: 0.04,
+  /** L'obstacle doit être visible depuis la caméra autant de temps à l'avance. */
+  visibilityTime: 0.8,
+  visibilityHeight: 0.3,
+  waterLavaMaxSlope: 0.03,
+  /** Marge ajoutée à la portée d'un saut pour l'eau et la lave (m). */
+  zoneExtraLength: 3,
+  maxFlatDetour: 40,
+  gapLength: [2.2, 3],
+  /** Décalages essayés quand le terrain refuse un pattern (m). */
+  retryOffsets: [0, 6, 12, 18, 24],
+  maxAttempts: 5,
+  emptyLength: 12,
+  coinChance: 0.5,
+  coinSpacing: 1.6,
+  maxCoinsPerLine: 8,
+} as const;

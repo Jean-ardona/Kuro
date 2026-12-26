@@ -48,15 +48,15 @@
     - Hauteurs de saut, décollage (crête rapide oui, bosse lente non), chute, vitre cassée, accélération en descente, pièces.
     - _Exigences : 3.3, 3.5, 3.6, 3.8, 5.1, 5.3, 7.2_
 
-- [ ] 5. Génération des obstacles
-  - [ ] 5.1 Patterns, poids, distances d'apparition
+- [x] 5. Génération des obstacles
+  - [x] 5.1 Patterns, poids, distances d'apparition
     - Obstacles seuls, piliers, trou, eau, lave, paires, piliers + barrière, lignes de pièces.
     - _Exigences : 5.2, 5.4, 5.5, 6.1, 6.7, 7.1_
-  - [ ] 5.2 Validation d'équité et solveur
+  - [x] 5.2 Validation d'équité et solveur
     - Solvabilité (≤ 2 taps), temps de réaction, visibilité après crête, contraintes de terrain.
     - La courbure verticale change la hauteur des sauts (`v²·h''`) : ne placer barrières et hautes barrières que là où la piste est quasi droite verticalement sur toute la durée du saut.
     - _Exigences : 6.2, 6.3, 6.4, 6.5, 6.6_
-  - [ ] 5.3 Tests sur 1 000 graines
+  - [x] 5.3 Tests sur 1 000 graines
     - Tous les patterns valides, eau + lave ≤ 15 %, déterminisme, paires absentes avant 300 m.
     - _Exigences : 5.5, 6.2, 6.7, 6.8_
 
@@ -69,6 +69,7 @@
 
 - [ ] 7. Rendu 3D
   - [ ] 7.1 Scène, boucle de jeu unique, lumière, `dpr` plafonné, affichage `?debug`
+    - La boucle appelle `generator.update(ball.s, game)` avant `step`.
     - _Exigences : 10.3, 10.5, 10.6_
   - [ ] 7.2 Piste en tronçons (ruban, quadrillage, rebords, terrain latéral, eau, lave, trous), avec pool
     - _Exigences : 2.1, 2.2, 8.5, 10.2, 10.4_

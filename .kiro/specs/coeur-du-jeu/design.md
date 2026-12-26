@@ -145,14 +145,16 @@ Liste de départ : obstacle seul (vitre, électricité, haute barrière, barriè
 
 ### Validation d'équité
 
-Après génération d'un pattern, `validate()` vérifie :
-1. **Solvabilité** : un petit solveur parcourt les obstacles et cherche une suite de matières qui passe tout, avec au plus 2 taps entre deux obstacles et le temps disponible à la vitesse maximale prévue (un tap ≥ 0,12 s).
-2. **Temps de réaction** : au moins 0,45 s entre deux obstacles.
-3. **Visibilité** : aucun obstacle dans les 0,8 s qui suivent une crête (`h''` fortement négatif).
+Avant de poser un pattern, `validate()` (`validate.ts`) vérifie :
+1. **Solvabilité** : une suite de matières passe tout, avec au plus 2 taps entre deux obstacles (un tap ≥ 0,12 s).
+2. **Temps de réaction** : au moins 0,45 s entre deux obstacles, 0,75 s entre deux sauts.
+3. **Visibilité** : aucun obstacle dans les 0,8 s après une crête ou une bosse (1,3 s avant un saut), et une ligne de vue dégagée entre la caméra et l'obstacle 0,8 s à l'avance.
 4. **Terrain** : eau et lave sur pente < 3 %, pas de trou en montée.
+5. **Sauts** : le relief change la hauteur des sauts, donc le saut est simulé. Chaque matière prévue doit passer au moment habituel (±40 ms), et la Pierre ne doit pas passer une haute barrière.
 
-Si la validation échoue, le générateur essaie un autre pattern (avec la même graine, donc de façon déterministe). Après 5 échecs, il place un segment vide.
+Si le terrain refuse un pattern, le générateur le décale de quelques mètres, puis en essaie un autre. Après 5 échecs, il laisse un tronçon vide de 12 m. Le résultat ne dépend que de la graine.
 
+Un test fait jouer un joueur automatique sur la simulation : il ne doit jamais mourir.
 ### Aléatoire
 
 `rng.ts` fournit un générateur seedé (mulberry32) avec `next()`, `range(a, b)`, `int(a, b)`, `pick()`, `weighted()`. Le terrain et les obstacles utilisent des générateurs dérivés de la même graine, pour que changer l'un ne change pas l'autre.

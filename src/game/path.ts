@@ -40,6 +40,8 @@ export interface Path {
   readonly end: number;
   /** Prolonge la piste devant la balle. L'arrière est recyclé par le tampon circulaire. */
   update(ballS: number): void;
+  /** Prolonge la piste au moins jusqu'à `s` (génération des obstacles). */
+  ensure(s: number): void;
   /** Écrit le repère en `s` dans `out`, sans allocation. */
   sample(s: number, out: TrackSample): TrackSample;
   height(s: number): number;
@@ -153,11 +155,13 @@ export function createPath(seed: number): Path {
 
   const endS = () => startS + (count - 1) * step;
 
-  function update(ballS: number): void {
-    while (endS() < ballS + PATH.ahead) addSample();
+  function ensure(s: number): void {
+    while (endS() < s) addSample();
     const startOfTrack = startS + firstIndex() * step;
     while (sections.length > 1 && sections[0].s1 < startOfTrack) sections.shift();
   }
+
+  const update = (ballS: number) => ensure(ballS + PATH.ahead);
 
   // Position de la lecture courante : deux échantillons et leur mélange.
   let a = 0;
@@ -213,6 +217,7 @@ export function createPath(seed: number): Path {
       return endS();
     },
     update,
+    ensure,
     sample(s, out) {
       locate(s);
       return readFrame(out);
