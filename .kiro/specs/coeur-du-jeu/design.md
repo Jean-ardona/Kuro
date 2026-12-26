@@ -40,10 +40,9 @@ Le module `path.ts` convertit `(s, x, y)` en position 3D avec un repère local e
 
 ### Profil de hauteur
 
-La hauteur `h(s)` est définie par des **points de contrôle** espacés de 15 à 40 m. Entre deux points, on interpole avec une courbe d'Hermite cubique (pentes données aux points). On obtient ainsi une hauteur et une pente continues.
+`s` est la distance horizontale le long de la piste. La hauteur `h(s)` est faite de segments dont la pente varie linéairement (arcs de parabole, cas particulier de la courbe d'Hermite) : hauteur et pente sont continues, et la pente maximale est celle des raccords. Chaque section commence et finit à plat. Les virages verticaux des bosses et des crêtes sont courts (quelques mètres), pour faire décoller à la vitesse voulue.
 
-Le générateur de terrain enchaîne des **sections** :
-
+Le générateur de terrain (`terrain.ts`) enchaîne des **sections** :
 | Section | Description |
 |---|---|
 | `flat` | Plat, 20 à 60 m |
@@ -52,16 +51,15 @@ Le générateur de terrain enchaîne des **sections** :
 | `bump` | Bosse courte, peut faire décoller la balle à grande vitesse |
 | `crest` | Montée puis descente franche : saut garanti au-dessus d'une vitesse donnée |
 
-Les contraintes de pente (≤ 30 %) sont vérifiées à la génération. Pour l'eau et la lave, le générateur réserve une section `flat`.
+La pente reste ≤ 30 % par construction. Pour l'eau et la lave, un plat d'au moins 35 m revient au moins tous les 200 m environ ; `path.findFlat` le trouve sans changer la forme de la piste.
 
 ### Virages
 
-Le cap `ψ(s)` (direction horizontale) varie doucement : la courbure `κ(s) = dψ/ds` est interpolée entre des points de contrôle, avec `|κ| ≤ 1/60`. La position horizontale est obtenue en intégrant le cap.
+Le cap `ψ(s)` (direction horizontale) alterne lignes droites et virages à courbure en cloche, avec `|κ| ≤ 1/60` et `|ψ| ≤ 0,6 rad` (la piste ne revient pas sur elle-même). La position horizontale est obtenue en intégrant le cap.
 
 ### Échantillonnage
 
-La piste est échantillonnée tous les 0,5 m dans un tampon circulaire (`Float32Array`) qui contient pour chaque échantillon : position, `T`, `R`, `U`, pente, courbure verticale `h''`. Les lectures entre deux échantillons sont interpolées linéairement. On ne calcule jamais la piste à la volée dans la boucle de rendu.
-
+La piste est échantillonnée tous les 0,5 m dans un tampon circulaire (`Float64Array`, 512 m) qui contient pour chaque échantillon : position, direction `R`, pente, courbure verticale `h''`. `T` et `U` se déduisent de `R` et de la pente à la lecture. Les lectures entre deux échantillons sont interpolées linéairement. On ne calcule jamais la piste à la volée dans la boucle de rendu.
 ### Précision sur les longues parties
 
 Les flottants 32 bits du GPU perdent en précision loin de l'origine. Tous les 1 000 m, on applique un **recentrage** : on soustrait un décalage à toutes les positions monde (piste, objets, caméra). La simulation reste en `s`, qui ne pose pas de problème en 64 bits.

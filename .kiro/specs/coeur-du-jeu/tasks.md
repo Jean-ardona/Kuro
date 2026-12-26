@@ -21,13 +21,13 @@
     - Tableau du GDD sous forme de données, `resolveObstacle`, `resolveZone`, messages de mort.
     - _Exigences : 5.1, 5.6_
 
-- [ ] 3. Piste à collines
-  - [ ] 3.1 Profil de hauteur et virages (`game/path.ts`)
+- [x] 3. Piste à collines
+  - [x] 3.1 Profil de hauteur et virages (`game/path.ts`)
     - Points de contrôle, interpolation d'Hermite, courbure, intégration du cap.
     - Échantillonnage tous les 0,5 m dans un tampon circulaire, lecture interpolée, repère `T/R/U`.
     - Tests : continuité, pente ≤ 30 %, rayon ≥ 60 m, repère orthonormé.
     - _Exigences : 2.1, 2.2, 2.3, 2.4, 2.5_
-  - [ ] 3.2 Générateur de sections de terrain
+  - [x] 3.2 Générateur de sections de terrain
     - Sections `flat`, `rise`, `descent`, `bump`, `crest`, avec réservation de plats.
     - Tests : déterminisme par graine, contraintes respectées sur 1 000 graines.
     - _Exigences : 2.2, 2.3, 2.6, 6.5_

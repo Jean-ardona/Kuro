@@ -14,6 +14,48 @@ export const START_LANE: Lane = 1;
 /** Durée d'un changement de voie (exigence : moins de 0,15 s). */
 export const LANE_CHANGE_DURATION = 0.12;
 
+// Forme de la piste (s est la distance horizontale le long de la piste)
+export const PATH = {
+  sampleSpacing: 0.5,
+  /** Échantillons gardés en mémoire (512 m). */
+  capacity: 1024,
+  /** La piste commence derrière le départ, pour la caméra. */
+  startS: -30,
+  ahead: 200,
+  behind: 30,
+  maxSlope: 0.3,
+  minTurnRadius: 60,
+  /** Cap maximal (rad) : la piste ne peut pas revenir sur elle-même. */
+  maxHeading: 0.6,
+  straightLength: [30, 80],
+  turnLength: [40, 80],
+  startStraightLength: 100,
+} as const;
+
+// Sections de terrain. Les paires [min, max] sont tirées au hasard.
+export const TERRAIN = {
+  startFlatLength: 70,
+  weights: { flat: 3, rise: 2, descent: 3, bump: 2, crest: 2 },
+  /** Au-delà de cette hauteur (ou en dessous de son opposé), la piste revient vers 0. */
+  heightLimit: 10,
+  flatLength: [20, 60],
+  /** Un long plat (eau, lave) revient au moins tous les `longFlatEvery` mètres. */
+  longFlatLength: [35, 60],
+  longFlatEvery: 200,
+  /** Longueur des raccords entre le plat et une pente. */
+  easeLength: [8, 12],
+  slope: [0.1, 0.25],
+  slopeLength: [4, 20],
+  bumpSlope: [0.12, 0.18],
+  bumpEaseLength: [6, 8],
+  /** Vitesse à partir de laquelle une bosse fait décoller (m/s). */
+  bumpTakeoffSpeed: [25, 30],
+  crestSlope: [0.2, 0.28],
+  crestSlopeLength: [4, 10],
+  /** Une crête fait toujours décoller au-dessus de la borne haute (m/s). */
+  crestTakeoffSpeed: [17, 20],
+} as const;
+
 // Balle
 export const BALL_RADIUS = 0.45;
 export const START_MATERIAL: Material = 'stone';
