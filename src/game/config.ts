@@ -186,8 +186,8 @@ export const RENDER = {
   groundDrop: 0.7,
   groundWidth: 22,
   popDuration: 0.1,
-  /** Délai avant une nouvelle partie, tant qu'il n'y a pas d'écran de mort (s). */
-  restartDelay: 1.5,
+  /** Intervalle de mise à jour du score et des pièces à l'écran (s). */
+  hudInterval: 0.1,
 } as const;
 
 export const COLORS = {

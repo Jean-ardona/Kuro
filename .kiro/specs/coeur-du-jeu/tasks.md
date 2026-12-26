@@ -87,15 +87,15 @@
   - [x] 7.8 Recentrage de l'origine tous les 1 000 m
     - _Exigences : 10.7_
 
-- [ ] 8. Interface et boucle de partie
-  - [ ] 8.1 Stores `runStore` (mis à jour au plus toutes les 100 ms) et `saveStore` (meilleur score)
+- [x] 8. Interface et boucle de partie
+  - [x] 8.1 Stores `runStore` (mis à jour au plus toutes les 100 ms) et `saveStore` (meilleur score)
     - _Exigences : 7.4, 10.3_
-  - [ ] 8.2 HUD, menu, écran de mort, rejouer en moins d'1 s
+  - [x] 8.2 HUD, menu, écran de mort, rejouer en moins d'1 s
     - Textes regroupés dans `ui/texts.ts`.
     - _Exigences : 4.4, 9.1, 9.2, 9.3, 9.5_
-  - [ ] 8.3 Pause automatique en arrière-plan et bouton « Reprendre »
+  - [x] 8.3 Pause automatique en arrière-plan et bouton « Reprendre »
     - _Exigences : 9.4_
-  - [ ] 8.4 Message si WebGL est indisponible
+  - [x] 8.4 Message si WebGL est indisponible
     - _Exigences : aucune (gestion d'erreur)_
 
 - [ ] 9. Performance et playtest
