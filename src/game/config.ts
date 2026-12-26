@@ -212,10 +212,16 @@ export const COLORS = {
   trunk: '#7a5636',
   rock: '#a79a86',
   // Décor Métal : ville dans le ciel.
-  metalTower: '#c4cee0',
-  metalTowerGlow: '#8fd8ff',
-  metalPlatform: '#dfe7f4',
-  metalCloud: '#ffffff',
+  metalTower: '#a9c9e8',
+  metalTowerFar: '#79a9d2',
+  metalTowerTop: '#d5e9fa',
+  metalTowerGlow: '#63e6ff',
+  metalPlatform: '#e8f3ff',
+  metalPlatformLeg: '#7397b8',
+  metalCloud: '#f8fbff',
+  metalCloudShade: '#b9d9f5',
+  metalTile: '#ffffff',
+  metalTileLine: '#b7d0e8',
 } as const;
 
 export const BALL_LOOK: Readonly<
@@ -231,7 +237,7 @@ export const PORTAL_CLEAR_BEFORE = 15;
 export const PORTAL_CLEAR_AFTER = 30;
 
 export const WORLD_LOOK: Readonly<Record<Material, { sky: string; road: string }>> = {
-  metal: { sky: '#6fb4ff', road: '#ffffff' },
+  metal: { sky: '#62bfff', road: COLORS.metalTile },
   stone: { sky: '#e9d8bf', road: '#ffffff' },
   wood: { sky: '#a9d6b4', road: '#d9a066' },
 };
@@ -241,7 +247,7 @@ export const TRACK_LOOK: Readonly<
   Record<Material, { rim: string; ground: string | null; glow: boolean }>
 > = {
   // Métal : piste flottante, bords bleus lumineux, sans sol latéral.
-  metal: { rim: '#2ea8ff', ground: null, glow: true },
+  metal: { rim: '#20d5ff', ground: null, glow: true },
   // Pierre et bois gardent leurs abords jusqu'à leurs étapes de décor.
   stone: { rim: COLORS.rim, ground: COLORS.ground, glow: false },
   wood: { rim: COLORS.rim, ground: COLORS.ground, glow: false },

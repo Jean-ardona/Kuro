@@ -4,11 +4,12 @@ Lis ce fichier en premier. Réponds en français. Textes, commentaires et docume
 
 ## Le jeu
 Balle 3D sur une piste à 3 voies (React, react-three-fiber, TypeScript, Vite, zustand).
+Le jeu s’appelle Kinetic Drift.
 Commandes : glisser gauche/droite (voie), haut (saut). Le tap ne fait rien.
 La partie commence dans le monde Métal. Tous les 300 m, un portail mène au hasard vers un autre monde, jamais annoncé, et la balle en prend la matière.
 Vitre, électricité, haute barrière, eau et lave : deux voies au maximum. Barrière basse et trou : toute la largeur.
 
-Ces règles priment sur `.kiro/specs/` et sur les anciens passages du GDD (changement au tap, cycle des matières, nom KURO, style « maquette miniature »).
+Ces règles priment sur `.kiro/specs/` et sur les anciens passages du GDD (changement au tap, cycle des matières, style « maquette miniature »).
 La future carte « Prisme » est à repenser.
 
 ## Fait

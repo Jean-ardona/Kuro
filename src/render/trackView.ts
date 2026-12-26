@@ -4,6 +4,7 @@ import {
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
+  DoubleSide,
   Group,
   Mesh,
   MeshBasicMaterial,
@@ -65,6 +66,11 @@ const SIDES: Record<Material, Strip[]> = {
   wood: buildSides(TRACK_LOOK.wood.ground, TRACK_LOOK.wood.rim),
 };
 const SIDE_STRIP_COUNT = Math.max(...Object.values(SIDES).map((strips) => strips.length));
+// Deux bandes translucides simulent le halo des rebords Métal sans post-traitement.
+const HALO = [
+  strip(-rimOut - 0.22, 0.17, -rimOut + 0.02, 0.17, TRACK_LOOK.metal.rim),
+  strip(rimOut - 0.02, 0.17, rimOut + 0.22, 0.17, TRACK_LOOK.metal.rim),
+];
 // Une bande par voie, pour que l'eau et la lave puissent n'en couvrir que deux.
 const EDGES = [-half, (LANE_X[0] + LANE_X[1]) / 2, (LANE_X[1] + LANE_X[2]) / 2, half];
 const lanesStrips = (y: number, c: string) =>
@@ -116,11 +122,19 @@ function createGridTexture(base: string, line: string): CanvasTexture {
 
 export function createTrackView(): View {
   const texture = createGridTexture(COLORS.road, COLORS.roadLine);
-  const metalTexture = createGridTexture('#ffffff', '#cfe0f5');
+  const metalTexture = createGridTexture(COLORS.metalTile, COLORS.metalTileLine);
   const roadMaterial = new MeshLambertMaterial({ map: texture });
   const sideMaterial = new MeshLambertMaterial({ vertexColors: true });
   // Bords lumineux (Métal) : non éclairé, donc toujours pleinement bleus.
-  const glowMaterial = new MeshBasicMaterial({ vertexColors: true });
+  const glowMaterial = new MeshBasicMaterial({ vertexColors: true, toneMapped: false });
+  const haloMaterial = new MeshBasicMaterial({
+    color: TRACK_LOOK.metal.rim,
+    transparent: true,
+    opacity: 0.28,
+    depthWrite: false,
+    side: DoubleSide,
+    toneMapped: false,
+  });
   const liquidMaterial = new MeshBasicMaterial({ vertexColors: true });
   const object = new Group();
 
@@ -129,16 +143,18 @@ export function createTrackView(): View {
     const road = createRibbon(ROAD.length);
     const sides = createRibbon(SIDE_STRIP_COUNT);
     const liquid = createRibbon(LIQUID.length);
+    const halo = createRibbon(HALO.length);
     const group = new Group();
     const meshes = [
       new Mesh(road.geometry, roadMaterial),
       new Mesh(sides.geometry, sideMaterial),
       new Mesh(liquid.geometry, liquidMaterial),
+      new Mesh(halo.geometry, haloMaterial),
     ];
     group.add(...meshes);
     group.visible = false;
     object.add(group);
-    return { index: NaN, anchor: new Vector3(), group, road, sides, liquid, meshes };
+    return { index: NaN, anchor: new Vector3(), group, road, sides, liquid, halo, meshes };
   });
 
   const frame = createTrackSample();
@@ -241,6 +257,13 @@ export function createTrackView(): View {
       const kind = zoneAt(s, lane);
       return kind ? COLORS[kind] : null;
     });
+    if (look.glow) {
+      writeRibbon(chunk.halo, HALO, n, start, anchor, path, () => undefined);
+      chunk.meshes[3].visible = chunk.halo.geometry.drawRange.count > 0;
+    } else {
+      chunk.halo.geometry.setDrawRange(0, 0);
+      chunk.meshes[3].visible = false;
+    }
     // Un ruban vide (pas de zone ici) ne coûte pas d'appel de dessin.
     chunk.meshes[2].visible = chunk.liquid.geometry.drawRange.count > 0;
     chunk.group.visible = true;
@@ -280,7 +303,13 @@ export function createTrackView(): View {
       for (const chunk of chunks) {
         for (const mesh of chunk.meshes) mesh.geometry.dispose();
       }
-      for (const material of [roadMaterial, sideMaterial, glowMaterial, liquidMaterial]) {
+      for (const material of [
+        roadMaterial,
+        sideMaterial,
+        glowMaterial,
+        haloMaterial,
+        liquidMaterial,
+      ]) {
         material.dispose();
       }
       texture.dispose();
