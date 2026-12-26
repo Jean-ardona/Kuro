@@ -111,11 +111,11 @@ export const TAP_MAX_DISTANCE = 15;
 
 // Caméra : position = P(s - back) + U·up + R·(lateral·x), idem pour le point visé.
 export const CAMERA = {
-  back: 3.8,
-  up: 1.7,
+  back: 4.4,
+  up: 2.5,
   lateral: 0.75,
   lookAhead: 9,
-  lookUp: 0.7,
+  lookUp: 0.8,
   lookLateral: 0.5,
   /** Vitesse du lissage exponentiel (1/s). */
   damping: 10,
@@ -123,12 +123,15 @@ export const CAMERA = {
   fovLandscape: 60,
   /** Degrés ajoutés entre START_SPEED et MAX_SPEED. */
   fovSpeedBoost: 12,
+  /** Part de la hauteur de la balle suivie par la caméra pendant un saut. */
+  airFollow: 0.5,
 } as const;
 
 // Génération des obstacles
 export const GENERATOR = {
   /** Obstacles préparés au moins jusqu'à cette distance devant la balle. */
-  ahead: 150,
+  /** Doit couvrir la piste affichée (RENDER.drawAhead). */
+  ahead: 200,
   firstObstacleS: 60,
   /** Avant cette distance : obstacles seuls uniquement. */
   comboMinDistance: 300,
@@ -168,3 +171,52 @@ export const GENERATOR = {
   coinSpacing: 1.6,
   maxCoinsPerLine: 8,
 } as const;
+
+// Affichage
+export const RENDER = {
+  maxDpr: 1.5,
+  chunkLength: 32,
+  chunkRowSpacing: 0.5,
+  drawBehind: 24,
+  drawAhead: 160,
+  fogNear: 60,
+  fogFar: 155,
+  /** Décalage des positions monde tous les N mètres (précision des flottants 32 bits). */
+  recenterEvery: 1000,
+  groundDrop: 0.7,
+  groundWidth: 22,
+  popDuration: 0.1,
+  /** Délai avant une nouvelle partie, tant qu'il n'y a pas d'écran de mort (s). */
+  restartDelay: 1.5,
+} as const;
+
+export const COLORS = {
+  sky: '#e9d8bf',
+  road: '#f4ead6',
+  roadLine: '#b59f7a',
+  rim: '#8a7152',
+  ground: '#c9b48f',
+  water: '#2f8fd8',
+  lava: '#ff5a1f',
+  gap: '#2b1d14',
+  pillar: '#4a4f5c',
+  barrier: '#e04848',
+  highBarrier: '#8a3fc4',
+  highBarrierPost: '#3d2459',
+  glass: '#8fe6ff',
+  glassFrame: '#ffffff',
+  electric: '#ffe81a',
+  electricPost: '#2b2b33',
+  coin: '#ffc93c',
+  tree: '#5f8f4e',
+  trunk: '#7a5636',
+  rock: '#a79a86',
+} as const;
+
+export const BALL_LOOK: Readonly<
+  Record<Material, { color: string; roughness: number; metalness: number }>
+> = {
+  stone: { color: '#8d8a86', roughness: 0.95, metalness: 0 },
+  wood: { color: '#b0743a', roughness: 0.75, metalness: 0 },
+  metal: { color: '#d5dde8', roughness: 0.2, metalness: 1 },
+};

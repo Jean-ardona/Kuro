@@ -14,12 +14,14 @@ body,
   -webkit-tap-highlight-color: transparent;
 }
 
-.loading {
-  margin: 0;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 22px;
-  font-weight: 700;
+.debug {
+  position: fixed;
+  left: 8px;
+  top: max(8px, env(safe-area-inset-top));
+  padding: 4px 8px;
+  font: 13px monospace;
+  color: #fff;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 6px;
+  pointer-events: none;
 }

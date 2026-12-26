@@ -163,7 +163,7 @@ Un test fait jouer un joueur automatique sur la simulation : il ne doit jamais m
 
 ### Boucle
 
-`render/GameLoop.tsx` contient le seul `useFrame` qui appelle `step`. Les autres composants exposent des fonctions `update(state)` via des refs, appelées dans le même ordre à chaque frame. React ne se re-rend pas pendant la partie.
+`render/GameLoop.tsx` contient le seul `useFrame` qui appelle `step`. Chaque élément 3D est une « vue » (`trackView.ts`, `ballView.ts`…) avec `update`, `reset` et `dispose`, appelée dans le même ordre à chaque frame. React ne se re-rend pas pendant la partie.
 
 ### Piste
 
@@ -186,7 +186,7 @@ Un test fait jouer un joueur automatique sur la simulation : il ne doit jamais m
 
 ### Caméra
 
-- Position cible : `P(s − 3,8) + U·1,7 + R·(0,75·x)`. Point visé : `P(s + 9) + U·0,7 + R·(0,5·x)`.
+- Position cible : `P(s − 4,4) + U·2,5 + R·(0,75·x)`. Point visé : `P(s + 9) + U·0,8 + R·(0,5·x)`.
 - Lissage exponentiel (amortissement indépendant du fps) sur la position et le point visé.
 - FOV : 70° en portrait, 60° en paysage, plus `12° × (v − 14) / 18`.
 - Le paramètre exact est ajusté au playtest, les valeurs sont dans `config.ts`.

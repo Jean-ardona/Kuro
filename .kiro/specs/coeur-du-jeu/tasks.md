@@ -67,24 +67,24 @@
     - Ignorer les gestes sur les boutons.
     - _Exigences : 1.6, 1.7, 1.8_
 
-- [ ] 7. Rendu 3D
-  - [ ] 7.1 Scène, boucle de jeu unique, lumière, `dpr` plafonné, affichage `?debug`
+- [x] 7. Rendu 3D
+  - [x] 7.1 Scène, boucle de jeu unique, lumière, `dpr` plafonné, affichage `?debug`
     - La boucle appelle `generator.update(ball.s, game)` avant `step`.
     - _Exigences : 10.3, 10.5, 10.6_
-  - [ ] 7.2 Piste en tronçons (ruban, quadrillage, rebords, terrain latéral, eau, lave, trous), avec pool
+  - [x] 7.2 Piste en tronçons (ruban, quadrillage, rebords, terrain latéral, eau, lave, trous), avec pool
     - _Exigences : 2.1, 2.2, 8.5, 10.2, 10.4_
-  - [ ] 7.3 Balle, apparence par matière, rotation, ombre en disque
+  - [x] 7.3 Balle, apparence par matière, rotation, ombre en disque
     - _Exigences : 3.9, 4.3_
-  - [ ] 7.4 Obstacles instanciés et éclats de vitre
+  - [x] 7.4 Obstacles instanciés et éclats de vitre
     - Formes et couleurs distinctes par type.
     - _Exigences : 5.3, 5.7, 10.2_
-  - [ ] 7.5 Pièces instanciées
+  - [x] 7.5 Pièces instanciées
     - _Exigences : 7.1, 7.2, 10.2_
-  - [ ] 7.6 Décor simple instancié de chaque côté (version provisoire, la version finale est dans la spec `ambiance-visuelle-et-sonore`)
+  - [x] 7.6 Décor simple instancié de chaque côté (version provisoire, la version finale est dans la spec `ambiance-visuelle-et-sonore`)
     - _Exigences : 10.2_
-  - [ ] 7.7 Caméra basse, lissage, FOV lié à la vitesse
+  - [x] 7.7 Caméra basse, lissage, FOV lié à la vitesse
     - _Exigences : 8.1, 8.2, 8.3, 8.4_
-  - [ ] 7.8 Recentrage de l'origine tous les 1 000 m
+  - [x] 7.8 Recentrage de l'origine tous les 1 000 m
     - _Exigences : 10.7_
 
 - [ ] 8. Interface et boucle de partie
@@ -103,6 +103,7 @@
     - Corriger ce qui dépasse le budget.
     - _Exigences : 10.1, 10.2_
   - [ ] 9.2 Point d'étape avec l'utilisateur
+    - Retour du joueur après la tâche 7 : le feeling est là, mais le jeu n'est pas assez « furieux » (vitesse, rythme, caméra à revoir). Le design n'est pas encore assez beau (à traiter dans `ambiance-visuelle-et-sonore`).
     - Faire jouer, ajuster les réglages dans `config.ts` (vitesse, sauts, caméra, fréquence des obstacles).
     - Mettre à jour le GDD si une règle change.
     - _Exigences : toutes_

@@ -4,7 +4,7 @@ import { PASSES } from '../game/rules';
 import type { DeathReason, Material, ObstacleKind, ZoneKind } from '../game/types';
 
 export const TEXTS = {
-  loading: 'Chargement',
+  play: 'Jouer',
 } as const;
 
 export const MATERIAL_NAMES: Readonly<Record<Material, string>> = {
